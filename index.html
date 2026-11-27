@@ -1,1 +1,238 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>a Manikomio ZOO</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #10151b;
+  color: #e9edf0;
+  font-family: Arial, sans-serif;
+}
+header {
+  background: #202b34;
+  padding: 22px;
+  text-align: center;
+  border-bottom: 3px solid #7bba9a;
+}
+header h1 { color: #a4e8bd; margin: 0; }
+header p { color: #aab7b2; }
+.stats {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px;
+  background: #19232b;
+}
+.stat {
+  background: #283740;
+  padding: 12px;
+  border-radius: 9px;
+}
+main { padding: 20px; max-width: 1100px; margin: auto; }
+h2 { color: #a4e8bd; }
+.creatures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 15px;
+}
+.card {
+  background: #202c34;
+  border: 1px solid #52665e;
+  border-radius: 12px;
+  padding: 15px;
+}
+.creature {
+  font-size: 55px;
+  text-align: center;
+  padding: 15px;
+  background: #172129;
+  border-radius: 10px;
+}
+button {
+  background: #579b77;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  padding: 10px 14px;
+  cursor: pointer;
+  margin: 4px;
+}
+button:hover { background: #70bd91; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+small { color: #b9c8c0; }
+#log {
+  background: #202c34;
+  padding: 15px;
+  border-radius: 10px;
+  min-height: 70px;
+}
+.bar {
+  height: 9px;
+  background: #10151b;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.fill { height: 100%; background: #81c99e; }
+footer { text-align:center; padding:25px; color:#8c9a94; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧬 a Manikomio ZOO</h1>
+  <p>Centro de preservação de espécies anômalas</p>
+</header>
+
+<section class="stats">
+  <div class="stat">💰 Dinheiro: $<span id="money">1000</span></div>
+  <div class="stat">👥 Visitantes: <span id="visitors">12</span></div>
+  <div class="stat">🧬 Espécies: <span id="species">3</span></div>
+  <div class="stat">⭐ Reputação: <span id="rep">10</span></div>
+  <div class="stat">📅 Dia: <span id="day">1</span></div>
+</section>
+
+<main>
+  <h2>🏞️ Setor de contenção</h2>
+  <div class="creatures" id="creatures"></div>
+
+  <h2>🔬 Laboratório</h2>
+  <div class="card">
+    <p>Pesquise novas espécies e expanda sua coleção.</p>
+    <button onclick="discover()">Pesquisar criatura ($300)</button>
+    <button onclick="feedAll()">Alimentar todas ($50)</button>
+  </div>
+
+  <h2>🏗️ Administração</h2>
+  <div class="card">
+    <button onclick="buildHabitat()">Construir habitat ($250)</button>
+    <button onclick="nextDay()">Avançar um dia</button>
+    <p>Habitats construídos: <span id="habitats">3</span></p>
+  </div>
+
+  <h2>📢 Relatório do zoológico</h2>
+  <div id="log">O zoológico está aberto. Suas criaturas estão aguardando cuidados...</div>
+</main>
+
+<footer>a Manikomio ZOO © 2026 — Nenhuma criatura é normal.</footer>
+
+<script>
+let money = 1000;
+let visitors = 12;
+let reputation = 10;
+let day = 1;
+let habitats = 3;
+
+let creatures = [
+ {name:"Alongado",type:"Anomalia anatômica",emoji:"🦒",rarity:"Comum",hunger:80,health:100,energy:90},
+ {name:"Vigília",type:"Organismo ocular",emoji:"👁️",rarity:"Raro",hunger:65,health:100,energy:70},
+ {name:"Esquálido",type:"Organismo quadrúpede",emoji:"🦴",rarity:"Incomum",hunger:90,health:100,energy:85}
+];
+
+const discoveries = [
+ {name:"Desproporção",type:"Anomalia corporal",emoji:"🫥",rarity:"Épico"},
+ {name:"Sussurrante",type:"Organismo acústico",emoji:"👂",rarity:"Raro"},
+ {name:"Pernilongo",type:"Organismo alongado",emoji:"🪱",rarity:"Incomum"},
+ {name:"Nulidade",type:"Entidade desconhecida",emoji:"🌑",rarity:"Lendário"},
+ {name:"Cefálico",type:"Anomalia craniana",emoji:"🧠",rarity:"Épico"},
+ {name:"Umbra",type:"Organismo noturno",emoji:"🦇",rarity:"Raro"}
+];
+
+function log(message) {
+ document.getElementById("log").innerHTML = message;
+}
+
+function render() {
+ document.getElementById("money").textContent = money;
+ document.getElementById("visitors").textContent = visitors;
+ document.getElementById("species").textContent = creatures.length;
+ document.getElementById("rep").textContent = reputation;
+ document.getElementById("day").textContent = day;
+ document.getElementById("habitats").textContent = habitats;
+
+ document.getElementById("creatures").innerHTML =
+ creatures.map((c,i)=>`
+ <div class="card">
+   <div class="creature">${c.emoji}</div>
+   <h3>${c.name}</h3>
+   <small>${c.type} • ${c.rarity}</small>
+   <p>Fome: ${c.hunger}%</p>
+   <div class="bar"><div class="fill" style="width:${c.hunger}%"></div></div>
+   <p>Saúde: ${c.health}%</p>
+   <div class="bar"><div class="fill" style="width:${c.health}%"></div></div>
+   <p>Energia: ${c.energy}%</p>
+   <button onclick="feed(${i})">Alimentar ($25)</button>
+ </div>`).join("");
+}
+
+function feed(i) {
+ if(money < 25) return log("Dinheiro insuficiente!");
+ money -= 25;
+ creatures[i].hunger = Math.min(100,creatures[i].hunger+30);
+ log(creatures[i].name+" recebeu alimento.");
+ render();
+}
+
+function feedAll() {
+ if(money < 50) return log("Dinheiro insuficiente!");
+ money -= 50;
+ creatures.forEach(c=>c.hunger=Math.min(100,c.hunger+25));
+ log("Todas as criaturas foram alimentadas!");
+ render();
+}
+
+function discover() {
+ if(money < 300) return log("Dinheiro insuficiente!");
+ if(creatures.length >= habitats * 2)
+ return log("Não há espaço! Construa mais habitats.");
+
+ money -= 300;
+ let pool = discoveries.filter(d=>!creatures.some(c=>c.name===d.name));
+ if(!pool.length) return log("Todas as espécies disponíveis foram descobertas!");
+ let c = {...pool[Math.floor(Math.random()*pool.length)],
+ hunger:70,health:100,energy:100};
+ creatures.push(c);
+ reputation += 3;
+ log("NOVA DESCOBERTA: "+c.name+"! Uma nova anomalia foi registrada.");
+ render();
+}
+
+function buildHabitat() {
+ if(money < 250) return log("Dinheiro insuficiente!");
+ money -= 250;
+ habitats++;
+ log("Novo habitat construído! Capacidade aumentada.");
+ render();
+}
+
+function nextDay() {
+ day++;
+ let income = visitors * 5;
+ money += income;
+
+ creatures.forEach(c=>{
+   c.hunger = Math.max(0,c.hunger-15);
+   c.energy = Math.max(0,c.energy-10);
+   if(c.hunger < 30) c.health = Math.max(0,c.health-10);
+   else c.health = Math.min(100,c.health+2);
+ });
+
+ visitors = Math.max(0,visitors + Math.floor(Math.random()*9)-3);
+ if(creatures.some(c=>c.health<50)) reputation=Math.max(0,reputation-2);
+ else reputation=Math.min(100,reputation+1);
+
+ log("Dia "+day+": o zoológico recebeu $"+income+
+ " em receitas. Inspecione suas criaturas!");
+ render();
+}
+
+render();
+</script>
+</body>
+</html>
+
